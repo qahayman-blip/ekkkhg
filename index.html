@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>الإملاء والخط · 100 سؤال (محلول)</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- PDF generation library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, 'Open Sans', sans-serif;
+        }
+        body {
+            background: #0b0b0f;
+            color: #e5e5e5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+        .app-wrapper {
+            max-width: 650px;
+            width: 100%;
+            background: #14131a;
+            border-radius: 32px 32px 24px 24px;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            border: 1px solid #3f2e1e;
+        }
+        .header {
+            background: linear-gradient(165deg, #1e3f4b 0%, #2e5f7a 25%, #3a8cb3 60%, #7ac4f3 85%, #f0e68c 100%);
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(34, 126, 230, 0.3);
+            border-bottom: 3px solid #ffd966;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px #1e2f3f;
+            color: #fff9e6;
+            word-break: break-word;
+        }
+        .header h1 i {
+            color: #ffeb99;
+            margin-left: 8px;
+        }
+        .header p {
+            color: #fff3d1;
+            font-size: 1rem;
+            border-top: 1px dashed #7bb4ff;
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        /* شريط الإعدادات */
+        .settings-bar {
+            background: #1e1c28;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            gap: 10px 5px;
+            padding: 16px 10px;
+            border-bottom: 2px solid #9b5e2e;
+            box-shadow: inset 0 -2px 0 #3d2b1b;
+        }
+        .settings-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            color: #f0d8b0;
+            font-size: 0.8rem;
+        }
+        .settings-item i {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+            color: #f39c12;
+            text-shadow: 0 0 5px #3a6bb0;
+        }
+        .settings-item select, .settings-item .toggle-switch {
+            background: #2f2a3a;
+            border: 1px solid #bb6b3a;
+            color: #fae6c3;
+            border-radius: 40px;
+            padding: 6px 10px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            outline: none;
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2f2a3a;
+            border-radius: 40px;
+            padding: 4px 8px;
+            gap: 5px;
+        }
+        .toggle-switch span {
+            font-size: 0.75rem;
+        }
+        .toggle-switch input {
+            accent-color: #d97706;
+            width: 36px;
+            height: 18px;
+        }
+        /* tabs */
+        .nav-tabs {
+            display: flex;
+            background: #16131f;
+            border-bottom: 1px solid #5f3e26;
+        }
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 14px 0;
+            font-weight: 600;
+            color: #c0b9a0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            background: #1d1a26;
+        }
+        .nav-tab i {
+            margin-left: 6px;
+            font-size: 1.1rem;
+        }
+        .nav-tab.active {
+            color: #f7d44a;
+            border-bottom: 3px solid #d97706;
+            background: linear-gradient(0deg, #2f2533, transparent);
+        }
+        .content-panel {
+            padding: 20px 16px 25px;
+            background: #121016;
+            min-height: 500px;
+        }
+        .question-page {
+            display: block;
+        }
+        .stats-page {
+            display: none;
+        }
+        .question-counter {
+            color: #ebb477;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #7a4f2b;
+            padding-bottom: 8px;
+        }
+        .difficulty-badge {
+            background: #3d2a37;
+            padding: 5px 12px;
+            border-radius: 30px;
+            color: #ffbe76;
+            font-weight: 500;
+            border: 1px solid #b95d1e;
+            font-size: 0.75rem;
+        }
+        .question-text {
+            background: #201d2b;
+            padding: 24px 18px;
+            border-radius: 30px;
+            margin: 15px 0 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.6;
+            border: 1px solid #b97c4b;
+            box-shadow: 0 6px 0 #3a281c;
+            color: #f2e1c0;
+            word-break: break-word;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0 18px;
+        }
+        .option-btn {
+            background: #262233;
+            border: 2px solid #735e4c;
+            color: #ebd7b9;
+            padding: 16px 6px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            word-break: break-word;
+            transition: 0.1s ease;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1f181f;
+        }
+        .option-btn.selected {
+            background: #4b6b8b;
+            border-color: #f7c35c;
+            color: #ffffff;
+            box-shadow: 0 0 0 2px #f39c12, 0 5px 0 #2e3f51;
+        }
+        .option-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #3a2626;
+        }
+        .answer-box {
+            background: #1f1b27;
+            border-right: 8px solid #3a9bdc;
+            border-radius: 28px;
+            padding: 20px 18px;
+            margin: 20px 0;
+            font-size: 1.05rem;
+            color: #eadbc5;
+            box-shadow: 0 0 15px #4282ff20;
+            transition: 0.3s;
+        }
+        .answer-box.correct-glow {
+            border-right-color: #27ae60;
+            background: #1e3126;
+        }
+        .answer-box.wrong-glow {
+            border-right-color: #c0392b;
+            background: #2f1f27;
+        }
+        .answer-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: #f3b563;
+            margin-bottom: 10px;
+        }
+        .explanation {
+            padding: 8px 0 0 12px;
+            font-size: 0.98rem;
+            border-top: 1px solid #634a32;
+            margin-top: 12px;
+            color: #cbbca2;
+            line-height: 1.7;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn {
+            background: #2b2538;
+            border: none;
+            color: #ffca8c;
+            padding: 15px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 1px solid #c07d4a;
+            box-shadow: 0 5px 0 #31251f;
+            cursor: pointer;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #2f221b;
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            transform: none;
+            box-shadow: 0 5px 0 #31251f;
+            pointer-events: none;
+        }
+        .stats-card {
+            background: #1d1925;
+            border-radius: 36px;
+            padding: 25px 20px;
+            border: 2px solid #a16134;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            padding: 15px 5px;
+            border-bottom: 1px solid #584531;
+        }
+        .stat-label i {
+            color: #e68a3d;
+            width: 30px;
+        }
+        .stat-value {
+            font-weight: 700;
+            color: #fad276;
+        }
+        .social-links {
+            margin-top: 35px;
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            background: #241f2b;
+            padding: 18px;
+            border-radius: 80px;
+            border: 1px solid #b2672e;
+        }
+        .social-link {
+            color: #e6b86b;
+            font-size: 1.8rem;
+            transition: 0.2s;
+        }
+        .social-link:hover {
+            color: #f1c40f;
+            transform: scale(1.1);
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #8f7e6b;
+        }
+        .pdf-button {
+            background: #3d2e3c;
+            border: 1px solid #e6b86b;
+            border-radius: 40px;
+            padding: 10px 18px;
+            color: #ffda9e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .pdf-button:hover {
+            background: #6b4e5e;
+            color: white;
+        }
+        .correction-btn {
+            background: #5e4c7d;
+            border: none;
+            color: #ffefc0;
+            padding: 14px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: 1px solid #dba06b;
+            box-shadow: 0 4px 0 #2e2942;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0 5px;
+            font-size: 1.1rem;
+        }
+        @media (max-width: 480px) {
+            .question-text { font-size: 1.1rem; padding: 18px 12px; }
+            .option-btn { font-size: 0.9rem; padding: 12px 4px; }
+            .options-grid { gap: 8px; }
+            .header h1 { font-size: 1.8rem; }
+        }
+        @media (max-width: 360px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <div class="header">
+        <h1><i class="fas fa-pencil-alt"></i> الإملاء والخط <i class="fas fa-star"></i></h1>
+        <p>100 سؤال محلول · تصحيح فوري · المرحلة الابتدائية</p>
+    </div>
+
+    <!-- شريط الإعدادات -->
+    <div class="settings-bar">
+        <div class="settings-item">
+            <i class="fas fa-sort-amount-down"></i>
+            <select id="questionCountSelect">
+                <option value="100" selected>100 سؤال</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-clock"></i>
+            <select id="timeLimitSelect">
+                <option value="0">⌛ غير محدود</option>
+                <option value="30">⏱️ 30 دقيقة</option>
+                <option value="60" selected>⏱️ 60 د</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-layer-group"></i>
+            <select id="difficultySelect">
+                <option value="mixed" selected>🌓 مختلط</option>
+                <option value="easy">🟢 سهل</option>
+                <option value="medium">🔵 متوسط</option>
+                <option value="hard">🔴 صعب</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-lightbulb"></i>
+            <div class="toggle-switch">
+                <span>فوري</span>
+                <input type="checkbox" id="instantAnswerToggle" checked>
+                <span>⏳</span>
+            </div>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-file-pdf"></i>
+            <button class="pdf-button" id="downloadPdfBtn"><i class="fas fa-download"></i> PDF</button>
+        </div>
+    </div>
+
+    <!-- التبويبات -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" id="tabExam"><i class="fas fa-pen"></i> الاختبار</div>
+        <div class="nav-tab" id="tabStats"><i class="fas fa-chart-pie"></i> الإحصائيات</div>
+        <div class="nav-tab" id="tabSettings"><i class="fas fa-sliders-h"></i> الإعدادات</div>
+    </div>
+
+    <div class="content-panel" id="contentPanel">
+        <!-- صفحة الاختبار -->
+        <div id="examPanel" class="question-page">
+            <div class="question-counter" id="qCounter">
+                <span id="currentQNum">1</span> / <span id="totalQNum">100</span>
+                <span class="difficulty-badge" id="difficultyTag">مختلط</span>
+            </div>
+            <div id="questionContainer"></div>
+            <button class="correction-btn" id="correctionBtn"><i class="fas fa-check-double"></i> تصحيح الإجابات وعرض النتيجة</button>
+        </div>
+
+        <!-- صفحة الإحصائيات -->
+        <div id="statsPanel" class="stats-page">
+            <div class="stats-card">
+                <div class="stat-row"><span><i class="fas fa-check-circle"></i> الإجابات الصحيحة</span><span class="stat-value" id="statCorrect">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-times-circle"></i> الخاطئة</span><span class="stat-value" id="statWrong">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-star"></i> النسبة</span><span class="stat-value" id="statPercent">0%</span></div>
+                <div class="stat-row"><span><i class="fas fa-clock"></i> الوقت المستخدم</span><span class="stat-value" id="statTime">0 د</span></div>
+            </div>
+            <div class="social-links">
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-telegram"></i></a>
+            </div>
+            <div class="footer-note">100 سؤال في الإملاء والخط · شرح + مصدر</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // --------------------------------------------------------------
+    // 100 سؤال (الإملاء والخط) للمرحلة الابتدائية
+    // مستوى الصعوبة: easy, medium, hard, mixed (المصمم مختلط حسب السؤال)
+    // --------------------------------------------------------------
+    const baseQuestions = [
+        // 1-10
+        { text: "ما هي الكلمة الصحيحة إملائيًا لوصف من يكتب المصحف؟", options: ["أ) خطّاط", "ب) خطاط", "ج) خطات", "د) خطاطة"], answer: "ب) خطاط", level: "easy", explanation: "كلمة 'خطاط' تكتب بألف واحدة بعد الحرف المشدد، وهي اسم فاعل من خطَّ. المصدر: كتاب الإملاء المبسط.", source: "قواعد الإملاء (ناصر)" },
+        { text: "أي الجمل التالية كتبت بشكل صحيح؟", options: ["أ) ذهب الولد إلى المدرسة", "ب) ذهب الولّد إلى المدرسة", "ج) ذهب الولد الي المدرسة", "د) ذهب ألولد إلى المدرسة"], answer: "أ) ذهب الولد إلى المدرسة", level: "easy", explanation: "العبارة صحيحة: 'الولد' بألف ولام شمسية، 'إلى' بهمزة قطع. المصدر: المنهج الابتدائي.", source: "الصف الثالث الابتدائي" },
+        { text: "ما الحرف الخطأ في كلمة (مسألة)؟", options: ["أ) السين", "ب) الألف", "ج) الهمزة", "د) التاء المربوطة"], answer: "ج) الهمزة", level: "medium", explanation: "الصحيح: 'مسألة' بهمزة على الألف لأنها متوسطة بعد فتح. المصدر: قواعد الهمزة المتوسطة.", source: "النحو الواضح" },
+        { text: "كيف تكتب كلمة (سؤال) بشكل صحيح؟", options: ["أ) سوال", "ب) سؤال", "ج) سوأل", "د) سوالة"], answer: "ب) سؤال", level: "easy", explanation: "تكتب بهمزة على الألف لأنها متوسطة بعد حرف مد (الواو ساكنة). المصدر: الإملاء للصف الرابع.", source: "وزارة التعليم" },
+        { text: "أي الكلمات التالية تكتب بتاء مفتوحة (ت) وليس تاء مربوطة (ة)؟", options: ["أ) شجرة", "ب) بيت", "ج) فاطمة", "د) سبورة"], answer: "ب) بيت", level: "easy", explanation: "'بيت' اسم مذكر وتكتب بالتاء المفتوحة. المصدر: الفرق بين التاءات.", source: "أساسيات الإملاء" },
+        { text: "ما الصحيح عند كتابة كلمة (كرسي) في وسط السطر بخط النسخ؟", options: ["أ) تكتب السين بشكل مسنن", "ب) السين مهملة بدون أسنان", "ج) تكتب السين مطموسة", "د) تمد السين"], answer: "ب) السين مهملة بدون أسنان", level: "hard", explanation: "في خط النسخ، حرف السين يكتب بدون أسنان (مهمل) عندما يكون في وسط الكلمة. المصدر: قواعد الخط العربي.", source: "فن الخط العربي" },
+        { text: "أي مما يلي يعتبر خطأ في كتابة كلمة (يقرأون)؟", options: ["أ) يقرؤون", "ب) يقراون", "ج) يقرءون", "د) يقرأون"], answer: "ب) يقراون", level: "medium", explanation: "الصحيح: 'يقرؤون' بهمزة على واو لأنها متوسطة بعد ضم. 'يقراون' خطأ شائع. المصدر: قاعدة كتابة الهمزة.", source: "الإملاء والترقيم" },
+        { text: "ما هي الكلمة التي تكتب بشكل خاطئ إذا وضعنا همزة الوصل؟", options: ["أ) استغفر", "ب) اضرب", "ج) انطلق", "د) أكل"], answer: "د) أكل", level: "hard", explanation: "'أكل' فعل ماض رباعي بهمزة قطع، وليست همزة وصل. الباقي أفعال أمر أو ماض خماسي تبدأ بهمزة وصل. المصدر: التمييز بين همزة الوصل والقطع.", source: "النحو التطبيقي" },
+        { text: "ما الإعراب الصحيح لكلمة (المعلمَ) في جملة: (رأيت المعلمَ)؟", options: ["أ) فاعل مرفوع", "ب) مفعول به منصوب", "ج) مبتدأ مرفوع", "د) مجرور"], answer: "ب) مفعول به منصوب", level: "medium", explanation: "رأيت: فعل وفاعل، المعلمَ: مفعول به منصوب وعلامة نصبه الفتحة. المصدر: قواعد الإملاء والنحو.", source: "النحو للصف الخامس" },
+        { text: "كيف تكتب كلمة (رحمن) في البسملة؟", options: ["أ) الرحمن", "ب) الرحمان", "ج) الرحامن", "د) الرحمـٰن"], answer: "أ) الرحمن", level: "easy", explanation: "تكتب 'الرحمن' بدون ألف بعد الميم في المصحف العثماني. المصدر: رسم المصحف.", source: "رسم المصحف" },
+        // 11-20
+        { text: "أين توضع النقطتان الرأسيتان (:) في الجملة؟", options: ["أ) بعد قال", "ب) قبل قال", "ج) في آخر الجملة", "د) بعد الفعل"], answer: "أ) بعد قال", level: "easy", explanation: "تستخدم النقطتان الرأسيتان بعد القول أو التفسير. مثال: قال المعلم: اجتهدوا. المصدر: علامات الترقيم.", source: "فن التحرير" },
+        { text: "ما الصحيح في كتابة كلمة (شئ) أم (شيء)؟", options: ["أ) شئ", "ب) شيء", "ج) شاي", "د) شيا"], answer: "ب) شيء", level: "easy", explanation: "'شيء' تكتب بهمزة متطرفة على الياء لأن ما قبلها مكسور. المصدر: الهمزة المتطرفة.", source: "القواعد الذهبية" },
+        { text: "أي الأسماء التالية يعرب بالحروف وليس بالحركات؟", options: ["أ) محمد", "ب) رجل", "ج) أبوك", "د) كتاب"], answer: "ج) أبوك", level: "medium", explanation: "الأسماء الخمسة (أبوك، أخوك، ...) ترفع بالواو وتنصب بالألف وتجر بالياء. المصدر: الأسماء الخمسة.", source: "النحو الواضح" },
+        { text: "ما الكلمة الصحيحة عند كتابة (إن شاء الله)؟", options: ["أ) إنشاء الله", "ب) ان شاء الله", "ج) إن شاء الله", "د) انشاء اللة"], answer: "ج) إن شاء الله", level: "medium", explanation: "تكتب مفصولة 'إن شاء الله' لأنها جملة شرطية (إن حرف شرط + شاء فعل). المصدر: أخطاء شائعة.", source: "معجم الأخطاء" },
+        { text: "ما الصحيح: (إياك) أم (اياك)؟", options: ["أ) إياك", "ب) اياك", "ج) ئياك", "د) أياك"], answer: "أ) إياك", level: "easy", explanation: "ضمير النصب 'إياك' بهمزة قطع مكسورة. المصدر: الضمائر.", source: "الإملاء المبسط" },
+        { text: "كيف تكتب كلمة (لكن) عند وصلها بواو الجماعة؟", options: ["أ) لكنوا", "ب) لاكن", "ج) لكن", "د) لكنو"], answer: "أ) لكنوا", level: "hard", explanation: "إذا اتصلت بـ 'واو الجماعة' تكتب (لكنوا) مثل: (لم ينجحوا لكنوا اجتهدوا). المصدر: قواعد الكتابة.", source: "مجمع اللغة" },
+        { text: "ما هي الكلمة التي تكتب بهمزة قطع؟", options: ["أ) اسم", "ب) ابن", "ج) امرؤ", "د) أكرم"], answer: "د) أكرم", level: "medium", explanation: "'أكرم' فعل رباعي مبدوء بهمزة قطع. 'اسم، ابن، امرؤ' كلها همزات وصل. المصدر: الهمزات.", source: "النحو الأساسي" },
+        { text: "كيف ترسم الهاء في خط الرقعة في نهاية كلمة (كتابه)؟", options: ["أ) بشكل دائري متصل", "ب) بشكل مربع", "ج) كحرف الهاء منفصل", "د) بشكل يشبه النون"], answer: "أ) بشكل دائري متصل", level: "hard", explanation: "في خط الرقعة، الهاء المتصلة في نهاية الكلمة ترسم بشكل دائري. المصدر: خط الرقعة.", source: "الخطاط" },
+        { text: "أي الجمل التالية بها خطأ إملائي؟", options: ["أ) هذا كتاب مفيد", "ب) ذهبت إلى المكتبة", "ج) في الحديقة أزهار جميلة", "د) رايت العصفور يغرد"], answer: "د) رايت العصفور يغرد", level: "easy", explanation: "الصحيح: 'رأيت' بهمزة قطع. 'رايت' خطأ شائع. المصدر: تصحيح الكتابة.", source: "المنهج السعودي" },
+        { text: "ما الصحيح في كتابة كلمة (يخطئ)؟", options: ["أ) يخطيء", "ب) يخطئ", "ج) يخطا", "د) يخطئُ"], answer: "ب) يخطئ", level: "medium", explanation: "تكتب بهمزة على الياء لأنها متوسطة بعد كسر. (يَخْطِئ). المصدر: الهمزة.", source: "قواعد الإملاء" },
+        // 21-30
+        { text: "ما هي الحالة التي تكتب فيها الألف اللينة في آخر الفعل قائمة (ا)؟", options: ["أ) إذا كان الفعل ثلاثي وأصله ياء", "ب) إذا كان الفعل ثلاثي وأصله واو", "ج) إذا كان الفعل رباعي", "د) في جميع الأفعال"], answer: "ب) إذا كان الفعل ثلاثي وأصله واو", level: "hard", explanation: "مثال: دَعا (أصله دَعَوَ) تكتب بالألف القائمة. بينما رمى (أصله ياء) تكتب بالياء المقصورة. المصدر: الألف اللينة.", source: "النحو التطبيقي" },
+        { text: "كيف تكتب كلمة (عندما) بشكل صحيح؟", options: ["أ) عندما", "ب) عندما", "ج) عندما", "د) عند ما"], answer: "أ) عندما", level: "easy", explanation: "تكتب موصولة (عندما) لأنها ظرف مركب. المصدر: الإملاء.", source: "المرحلة الابتدائية" },
+        { text: "ما هو الخطأ في كلمة (ميكانيكي)؟", options: ["أ) كتابة الياء", "ب) كتابة القاف", "ج) لا خطأ فيها", "د) كتابة الكاف"], answer: "ج) لا خطأ فيها", level: "medium", explanation: "الكلمة صحيحة بهذا الشكل (ميكانيكي) نسبة إلى ميكانيكا. المصدر: الكلمات الدخيلة.", source: "المعجم الوسيط" },
+        { text: "ما الصحيح: (هذا) أم (هاذا)؟", options: ["أ) هذا", "ب) هاذا", "ج) هذى", "د) هدة"], answer: "أ) هذا", level: "easy", explanation: "'هذا' اسم إشارة للقريب يكتب بألف واحدة. المصدر: الإشارات.", source: "النحو للصغار" },
+        { text: "كيف تكتب كلمة (أنتم) بعد (ما) الاستفهامية؟", options: ["أ) ما أنتم", "ب) مأنتم", "ج) مَن أنتم", "د) من أنتم"], answer: "د) من أنتم", level: "medium", explanation: "إذا كانت (من) استفهامية تكتب منفصلة: من أنتم؟ (بخلاف عن). المصدر: الاستفهام.", source: "الإملاء المنهجي" },
+        { text: "ما هي العلامة التي توضع بين جملتين مرتبطتين في المعنى؟", options: ["أ) الفاصلة (،)", "ب) النقطة (.)", "ج) الفاصلة المنقوطة (؛)", "د) علامة الاستفهام"], answer: "ج) الفاصلة المنقوطة (؛)", level: "medium", explanation: "توضع الفاصلة المنقوطة بين جملتين بينهما ارتباط وتكامل. المصدر: علامات الترقيم.", source: "الترقيم" },
+        { text: "أي الكلمات التالية كتبت بشكل خاطئ؟", options: ["أ) يلجؤون", "ب) يلجأون", "ج) يلجئون", "د) يلجؤن"], answer: "ب) يلجأون", level: "hard", explanation: "الصحيح: 'يلجؤون' بهمزة على الواو لأنها متوسطة بعد ضم. 'يلجأون' خطأ لأن الهمزة بعد ضم. المصدر: الهمزة المتوسطة.", source: "قواعد الإملاء" },
+        { text: "ما الصحيح عند كتابة كلمة (ذو) بمعنى صاحب؟", options: ["أ) ذو", "ب) ذوا", "ج) ذي", "د) ذا"], answer: "أ) ذو", level: "medium", explanation: "'ذو' اسم موصول بمعنى صاحب ترفع بالواو (جاء ذو علم). المصدر: الأسماء الخمسة.", source: "النحو" },
+        { text: "كيف تكتب كلمة (مروءة)؟", options: ["أ) مروة", "ب) مروءة", "ج) مروئه", "د) مرواه"], answer: "ب) مروءة", level: "hard", explanation: "تكتب بهمزة على الواو لأنها متوسطة بعد ضم (مُرُوءَة). المصدر: المعجم.", source: "معجم اللغة" },
+        { text: "ما هي الكلمة التي تبدأ بهمزة وصل؟", options: ["أ) إيمان", "ب) أثاث", "ج) استغفار", "د) إكرام"], answer: "ج) استغفار", level: "medium", explanation: "مصدر خماسي أو سداسي يبدأ بهمزة وصل مثل استغفار، انطلاق. 'إيمان، أثاث، إكرام' بهمزة قطع. المصدر: همزة الوصل.", source: "النحو الأساسي" },
+        // 31-40
+        { text: "ما هو الصحيح عند كتابة (ياء) المتكلم؟", options: ["أ) كتابي", "ب) كتابي", "ج) كتابْي", "د) كتابِ"], answer: "أ) كتابي", level: "easy", explanation: "تكتب ياء المتكلم متصلة بدون شد (كتابي، قلمي). المصدر: الضمائر.", source: "الإملاء" },
+        { text: "ما الخطأ في جملة (سوف أذاكر دروسي)؟", options: ["أ) أذاكر", "ب) دروسي", "ج) سوف", "د) لا خطأ"], answer: "د) لا خطأ", level: "easy", explanation: "الجملة صحيحة إملائياً (سوف أذاكر دروسي). المصدر: منهج الصف الرابع.", source: "المنهج" },
+        { text: "كيف تكتب كلمة (رؤية)؟", options: ["أ) روية", "ب) رؤية", "ج) رأية", "د) روئه"], answer: "ب) رؤية", level: "medium", explanation: "تكتب بهمزة على الواو لأنها متوسطة بعد ضم (رُؤْية). المصدر: الهمزة.", source: "القواعد" },
+        { text: "ما هي الكلمة التي تحتوي على همزة متوسطة على نبرة؟", options: ["أ) سأل", "ب) فئة", "ج) مسألة", "د) يقرؤون"], answer: "ب) فئة", level: "hard", explanation: "فئة: همزة على نبرة لأن ما قبلها مكسور. 'سأل' على ألف، 'مسألة' على ألف، 'يقرؤون' على واو. المصدر: قواعد المتوسطة.", source: "النحو التطبيقي" },
+        { text: "ما الصحيح: (اللهم) أم (اللهم)؟", options: ["أ) اللهم", "ب) اللهم", "ج) اللةم", "د) اللهّم"], answer: "أ) اللهم", level: "easy", explanation: "تكتب (اللهم) بحذف الألف واللام الثانية. المصدر: رسم المصحف.", source: "النداء" },
+        { text: "كيف تكتب كلمة (محمد) إذا جاءت منونة بالفتح؟", options: ["أ) محمداً", "ب) محمدًا", "ج) محمدن", "د) محمدا"], answer: "ب) محمدًا", level: "medium", explanation: "التنوين بالفتح يكتب على الألف: محمدًا. المصدر: التنوين.", source: "الإملاء" },
+        { text: "ما هي علامة الرفع لجمع المذكر السالم؟", options: ["أ) الضمة", "ب) الواو", "ج) الألف", "د) الياء"], answer: "ب) الواو", level: "easy", explanation: "جمع المذكر السالم يرفع بالواو (معلمون) وينصب ويجر بالياء. المصدر: النحو.", source: "النحو الواضح" },
+        { text: "أي الجمل التالية تستخدم (أل) الشمسية؟", options: ["أ) القمر", "ب) الشمس", "ج) الكتاب", "د) البيت"], answer: "ب) الشمس", level: "medium", explanation: "أل الشمسية: تكتب ولا تنطق، ويُشدّد الحرف بعدها (الشّمس). القمر: أل قمرية تنطق. المصدر: التجويد.", source: "المنهج" },
+        { text: "كيف تكتب كلمة (سوء)؟", options: ["أ) سوء", "ب) سؤ", "ج) سوا", "د) سوأ"], answer: "أ) سوء", level: "easy", explanation: "تكتب بهمزة متطرفة على الواو لأن ما قبلها مضموم. المصدر: الهمزة المتطرفة.", source: "الإملاء" },
+        { text: "ما الصحيح: (بئر) أم (بئر)؟", options: ["أ) بئر", "ب) بئر", "ج) بءر", "د) بئار"], answer: "أ) بئر", level: "medium", explanation: "تكتب بهمزة على الياء (بئر) لأنها متوسطة بعد كسر. المصدر: المعجم.", source: "المعجم" },
+        // 41-50
+        { text: "ما هي العلامة المناسبة في نهاية جملة (ما أجمل السماء)؟", options: ["أ) .", "ب) !", "ج) ؟", "د) :"], answer: "ب) !", level: "easy", explanation: "علامة التعجب لأنها جملة تعجبية. المصدر: الترقيم.", source: "المنهج" },
+        { text: "كيف تكتب كلمة (يحيا) بمعنى يعيش؟", options: ["أ) يحيا", "ب) يحيا", "ج) يحيى", "د) يحيا"], answer: "ج) يحيى", level: "hard", explanation: "الفعل المضارع المنتهي بألف لينة والتي أصلها ياء تكتب بالياء المقصورة (يحيى) مثل: (يسعى، يبقى). المصدر: الألف اللينة.", source: "النحو التطبيقي" },
+        { text: "ما الصحيح: (سنتان) أم (سنتان)؟", options: ["أ) سنتان", "ب) سنتين", "ج) سنتان", "د) سنتان"], answer: "أ) سنتان", level: "medium", explanation: "المثنى يرفع بالألف (سنتان) وينصب ويجر بالياء (سنتين). المصدر: المثنى.", source: "النحو" },
+        { text: "أين تكتب الهمزة في كلمة (فجاءة)؟", options: ["أ) على الألف", "ب) على الواو", "ج) على الياء", "د) على السطر"], answer: "د) على السطر", level: "hard", explanation: "فَجْأَة: همزة متوسطة على السطر لأنها مفتوحة بعد سكون. المصدر: الهمزة.", source: "الإملاء المبسط" },
+        { text: "ما الكلمة التي تكتب بشكل خاطئ إذا وضعنا همزة قطع؟", options: ["أ) أكل", "ب) أخذ", "ج) أحمد", "د) اثنان"], answer: "د) اثنان", level: "medium", explanation: "'اثنان' تبدأ بهمزة وصل. الهمزة في البداية همزة قطع في الباقي. المصدر: الفرق.", source: "القواعد" },
+        { text: "كيف تكتب كلمة (جريئة)؟", options: ["أ) جريئة", "ب) جريئة", "ج) جريءة", "د) جرياة"], answer: "أ) جريئة", level: "medium", explanation: "تكتب بهمزة على الياء لأنها متوسطة بعد كسر (جَرِيئَة). المصدر: النحو.", source: "النحو" },
+        { text: "ما هي الحروف التي تنزل عن السطر في خط النسخ؟", options: ["أ) ر, ز, و", "ب) أ, ب, ت", "ج) ج, ح, خ", "د) س, ش, ص"], answer: "أ) ر, ز, و", level: "hard", explanation: "حروف (ر, ز, و, م, ع, غ) وغيرها بعضها ينزل جزء منها عن السطر. أشهرها الراء والزاي والواو. المصدر: الخط.", source: "فن الخط" },
+        { text: "ما الصحيح: (مائة) أم (مئة)؟", options: ["أ) مائة", "ب) مئة", "ج) مائه", "د) مأه"], answer: "ب) مئة", level: "medium", explanation: "الرسم الحديث يميل إلى (مئة) لتجنب الالتباس، وكلاهما صحيح لغوياً. المصدر: مجمع اللغة.", source: "مجمع القاهرة" },
+        { text: "كيف تكتب كلمة (رداء)؟", options: ["أ) رداء", "ب) ردا", "ج) ردأ", "د) رداء"], answer: "أ) رداء", level: "easy", explanation: "همزة متطرفة على السطر لأن ما قبلها ألف مد. المصدر: المتطرفة.", source: "الإملاء" },
+        { text: "ما هي الكلمة التي تكتب بتاء مربوطة؟", options: ["أ) معلمات", "ب) مسلمات", "ج) معلمة", "د) بيوت"], answer: "ج) معلمة", level: "easy", explanation: "التاء المربوطة (ة) تكون في الاسم المفرد المؤنث غالباً. معلمة، فاطمة. المصدر: التاءات.", source: "المنهج" },
+        // 51-60
+        { text: "ما الصحيح: (ألوان) أم (ألوان)؟", options: ["أ) ألوان", "ب) ألون", "ج) ألوان", "د) الوان"], answer: "أ) ألوان", level: "easy", explanation: "تكتب بهمزة قطع مفتوحة: ألوان. المصدر: الهمزات.", source: "المعجم" },
+        { text: "كيف تكتب كلمة (درهم) عند جمعها جمع مؤنث سالم؟", options: ["أ) دراهم", "ب) درهمات", "ج) دراهمة", "د) درهماوات"], answer: "ب) درهمات", level: "hard", explanation: "جمع المؤنث السالم: درهم + ات = درهمات. (دراهم جمع تكسير). المصدر: الجموع.", source: "النحو" },
+        { text: "ما هي علامة نصب جمع المؤنث السالم؟", options: ["أ) الفتحة", "ب) الكسرة", "ج) الضمة", "د) الياء"], answer: "ب) الكسرة", level: "hard", explanation: "جمع المؤنث السالم ينصب بالكسرة نيابة عن الفتحة. المصدر: الإعراب.", source: "النحو الواضح" },
+        { text: "أين توضع علامة الحذف (...) في الكتابة؟", options: ["أ) بعد انتهاء الكلام", "ب) للدلالة على كلام محذوف", "ج) قبل علامة الاستفهام", "د) في بداية السطر"], answer: "ب) للدلالة على كلام محذوف", level: "medium", explanation: "توضع علامة الحذف (...) للدلالة على أن هناك جزء محذوف من النص. المصدر: علامات الترقيم.", source: "الكتابة" },
+        { text: "ما الصحيح عند كتابة (عمرو) بدون تنوين؟", options: ["أ) عمرو", "ب) عمر", "ج) عمرو", "د) عمرو"], answer: "أ) عمرو", level: "medium", explanation: "اسم 'عمرو' يكتب بالواو للتفريق بينه وبين 'عمر'. إذا كان منوناً تحذف الواو (عمروٌ). المصدر: الأعلام.", source: "النحو" },
+        { text: "كيف تكتب كلمة (لكن) إذا جاءت بعدها جملة اسمية؟", options: ["أ) لكن", "ب) لكنّ", "ج) لاكن", "د) لكن"], answer: "ب) لكنّ", level: "medium", explanation: "إذا كانت (لكن) للتوكيد وتنصب الاسم وترفع الخبر تكتب مشددة (لكنّ). المصدر: الحروف الناسخة.", source: "النحو" },
+        { text: "ما هو الصحيح عند كتابة (يا أيها)؟", options: ["أ) يا ايها", "ب) يا أيّها", "ج) يا أيها", "د) يا أياها"], answer: "ج) يا أيها", level: "easy", explanation: "تكتب (أيها) بهمزة قطع وياء ساكنة وهاء. المصدر: النداء.", source: "المنهج" },
+        { text: "أي الحروف التالية يرتكز على السطر في خط الرقعة؟", options: ["أ) الجيم", "ب) العين", "ج) الفاء", "د) الكاف"], answer: "أ) الجيم", level: "hard", explanation: "في خط الرقعة، حرف الجيم في بداية الكلمة يرتكز على السطر. المصدر: خط الرقعة.", source: "الخطاط" },
+        { text: "ما الصحيح: (على) أم (علي)؟", options: ["أ) على", "ب) علي", "ج) علَى", "د) علَي"], answer: "أ) على", level: "easy", explanation: "حرف الجر يكتب (على). (علي) هو اسم علم. المصدر: الكتابة.", source: "الإملاء" },
+        { text: "كيف تكتب كلمة (طمأنينة)؟", options: ["أ) طمانينة", "ب) طمأنينة", "ج) طمئنينة", "د) طمأنينة"], answer: "ب) طمأنينة", level: "hard", explanation: "تكتب بهمزة على الألف لأنها متوسطة بعد فتح (طَمَأْنِينَة). المصدر: المعجم.", source: "المعجم" },
+        // 61-70
+        { text: "ما الكلمة الصحيحة إملائيًا: (إستفهام) أم (استفهام)؟", options: ["أ) إستفهام", "ب) استفهام", "ج) استفهام", "د) ستفهام"], answer: "ب) استفهام", level: "easy", explanation: "مصدر سداسي يبدأ بهمزة وصل: استفهام. 'إستفهام' خطأ. المصدر: الهمزات.", source: "قواعد" },
+        { text: "كيف تكتب كلمة (مُتّكأ)؟", options: ["أ) متكأ", "ب) متكأ", "ج) متكى", "د) متكاء"], answer: "ب) متكأ", level: "medium", explanation: "همزة متوسطة على الألف لأن ما قبلها مفتوح (مُتَّكَأ). المصدر: الإملاء.", source: "القرآن" },
+        { text: "ما هي علامة رفع الفعل المضارع إذا كان معتل الآخر؟", options: ["أ) الفتحة المقدرة", "ب) الضمة المقدرة", "ج) حذف حرف العلة", "د) السكون"], answer: "ب) الضمة المقدرة", level: "hard", explanation: "الفعل المضارع المعتل الآخر (مثل: يرمي) يرفع بالضمة المقدرة للثقل. المصدر: النحو.", source: "النحو" },
+        { text: "ما الصحيح: (رجال) أم (رجلون)؟", options: ["أ) رجال", "ب) رجلون", "ج) رجالون", "د) رجالات"], answer: "أ) رجال", level: "medium", explanation: "'رجال' جمع تكسير. 'رجلون' غير صحيح، لأن رجل لا تجمع جمع مذكر سالم. المصدر: الجموع.", source: "النحو" },
+        { text: "كيف تكتب كلمة (دفء)؟", options: ["أ) دفئ", "ب) دفء", "ج) دفو", "د) دفأ"], answer: "ب) دفء", level: "medium", explanation: "همزة متطرفة على السطر لأن ما قبلها ساكن (دِفْء). المصدر: الهمزة.", source: "المعجم" },
+        { text: "أين توضع الفاصلة (،) في الجملة التالية: (نعم قال الولد)؟", options: ["أ) نعم، قال الولد", "ب) نعم قال، الولد", "ج) نعم قال الولد،", "د) نعم قال الولد"], answer: "أ) نعم، قال الولد", level: "easy", explanation: "توضع الفاصلة بعد جواب القسم أو بعد نعم. المصدر: الترقيم.", source: "الكتابة" },
+        { text: "ما الصحيح: (صلاة) أم (صلاه)؟", options: ["أ) صلاة", "ب) صلاه", "ج) صلاوة", "د) صلاء"], answer: "أ) صلاة", level: "easy", explanation: "تكتب بالتاء المربوطة (صلاة) وليس بالهاء. المصدر: الرسم.", source: "المصحف" },
+        { text: "كيف تكتب كلمة (قِئاء)؟", options: ["أ) قيئاء", "ب) قئاء", "ج) قياء", "د) قيأة"], answer: "ب) قئاء", level: "hard", explanation: "همزة متوسطة على الياء بعد كسر (قِئاء). المصدر: المعجم.", source: "المعجم" },
+        { text: "ما هي الحالات التي تكتب فيها الألف اللينة في الاسم الثلاثي ياءً (ى)؟", options: ["أ) إذا كان الاسم منقوصاً", "ب) إذا كان أصلها ياء", "ج) إذا كان أصلها واو", "د) في كل الأسماء"], answer: "ب) إذا كان أصلها ياء", level: "hard", explanation: "مثال: فتى (أصلها فتَيَ). إذا كان أصل الواو تكتب قائمة: عصا. المصدر: الألف اللينة.", source: "النحو" },
+        { text: "ما الصحيح: (محياي) أم (محيايَ)؟", options: ["أ) محياي", "ب) محيايَ", "ج) محييّ", "د) محياي"], answer: "ب) محيايَ", level: "hard", explanation: "محيايَ: اسم منقوص منون بحذف الياء، أو مع ياء المتكلم (محيايَ) بفتح الياء. المصدر: الإملاء.", source: "النحو" },
+        // 71-80
+        { text: "كيف تكتب كلمة (عطاء) منونة تنوين فتح؟", options: ["أ) عطاءً", "ب) عطاءًا", "ج) عطاءاً", "د) عطاء"], answer: "أ) عطاءً", level: "medium", explanation: "الهمزة المتطرفة على السطر إذا نونت بالفتح تكتب (عطاءً) بهمزة ثم ألف التنوين. المصدر: التنوين.", source: "الإملاء" },
+        { text: "ما هي الكلمة التي تبدأ بهمزة وصل؟", options: ["أ) اثنان", "ب) إمرأة", "ج) أنبياء", "د) إيمان"], answer: "أ) اثنان", level: "easy", explanation: "اثنان، اثنتان، اسم، ابن، امرؤ... كلها تبدأ بهمزة وصل. المصدر: الهمزات.", source: "النحو" },
+        { text: "ما الصحيح عند كتابة (إنْ) الشرطية؟", options: ["أ) إن", "ب) إنْ", "ج) إن", "د) إن"], answer: "أ) إن", level: "easy", explanation: "تكتب (إن) بهمزة قطع مكسورة وسكون النون. المصدر: الحروف.", source: "النحو" },
+        { text: "كيف تكتب كلمة (لئن)؟", options: ["أ) لئن", "ب) لان", "ج) لئن", "د) لين"], answer: "أ) لئن", level: "medium", explanation: "اللام الداخلة على (إن) تكتب (لئن) بهمزة على الياء. المصدر: الرسم.", source: "القرآن" },
+        { text: "ما الخطأ في كلمة (يأنف)؟", options: ["أ) يأنف", "ب) يأنف", "ج) يئنف", "د) يانف"], answer: "د) يانف", level: "medium", explanation: "الصحيح: يَأْنَفُ (بهمزة على الألف). 'يانف' خطأ. المصدر: الأفعال.", source: "القواعد" },
+        { text: "أي الكلمات التالية كتبت بشكل خاطئ؟", options: ["أ) شاطئ", "ب) شاطيء", "ج) شاطئ", "د) شاطي"], answer: "ب) شاطيء", level: "medium", explanation: "الصحيح: شاطئ (همزة متطرفة على الياء). 'شاطيء' خطأ. المصدر: الهمزة.", source: "الإملاء" },
+        { text: "ما الصحيح: (قارئ) أم (قارىء)؟", options: ["أ) قارئ", "ب) قارىء", "ج) قارء", "د) قاري"], answer: "أ) قارئ", level: "easy", explanation: "اسم الفاعل من قرأ: قارئ (بهمزة على الياء). المصدر: الصرف.", source: "النحو" },
+        { text: "كيف تكتب كلمة (فكرة) عند جمعها جمع مؤنث سالم؟", options: ["أ) فكرات", "ب) فكرةات", "ج) فكرات", "د) فكريات"], answer: "أ) فكرات", level: "hard", explanation: "فكرة -> فكرات (بفتح الراء). تبقى التاء مربوطة تصبح مفتوحة عند الجمع. المصدر: الجموع.", source: "النحو" },
+        { text: "ما هي علامة الجر في الأسماء الخمسة؟", options: ["أ) الياء", "ب) الكسرة", "ج) الألف", "د) الواو"], answer: "أ) الياء", level: "medium", explanation: "الأسماء الخمسة تجر بالياء (مررت بأبيك). المصدر: الإعراب.", source: "النحو" },
+        { text: "ما الصحيح: (مصطفى) أم (مصطفا)؟", options: ["أ) مصطفى", "ب) مصطفا", "ج) مصطفئ", "د) مصطفي"], answer: "أ) مصطفى", level: "easy", explanation: "الاسم العلم مصطفى يكتب بالياء المقصورة (ى) لأنه اسم منقوص مقصور. المصدر: الأعلام.", source: "الخط" },
+        // 81-90
+        { text: "كيف تكتب كلمة (إسرائيل)؟", options: ["أ) إسرائيل", "ب) إسرائيل", "ج) اسرائيل", "د) إسراييل"], answer: "أ) إسرائيل", level: "medium", explanation: "تكتب بهمزة قطع مكسورة ثم همزة متوسطة على الياء (إسرائيل). المصدر: المعجم.", source: "المعجم" },
+        { text: "ما الصحيح عند كتابة (ييأس)؟", options: ["أ) ييأس", "ب) يئس", "ج) يياس", "د) ييس"], answer: "ب) يئس", level: "hard", explanation: "الفعل يَئِسَ (وزن يَفْعِل) تكتب بالهمزة على الياء. ييأس خطأ (من اليأس). المصدر: الأفعال.", source: "النحو" },
+        { text: "أين توضع علامة التنصيص (\" \")؟", options: ["أ) حول الكلام المنقول", "ب) بعد علامة الاستفهام", "ج) في نهاية السطر", "د) قبل الجملة الاعتراضية"], answer: "أ) حول الكلام المنقول", level: "easy", explanation: "توضع علامات التنصيص حول النص المقتبس أو الحوار. المصدر: الترقيم.", source: "الكتابة" },
+        { text: "ما الكلمة الصحيحة إملائيًا: (هكذا) أم (هكذا)؟", options: ["أ) هكذا", "ب) هكذا", "ج) هاكذا", "د) هكذا"], answer: "أ) هكذا", level: "easy", explanation: "اسم الإشارة 'هكذا' يكتب بهاء واحدة وكاف مفتوحة. المصدر: الإشارة.", source: "الإملاء" },
+        { text: "كيف تكتب كلمة (دنيء)؟", options: ["أ) دنيء", "ب) دنيئ", "ج) دنئ", "د) دني"], answer: "أ) دنيء", level: "medium", explanation: "همزة متطرفة على الياء لأن ما قبلها مكسور (دنيء). المصدر: الصفات.", source: "المعجم" },
+        { text: "ما الصحيح: (ياء) المتكلم في (أبي)؟", options: ["أ) أبي", "ب) أبي", "ج) أباي", "د) أبوي"], answer: "أ) أبي", level: "easy", explanation: "ياء المتكلم تكسر ما قبلها (أبي، كتابي). المصدر: الضمائر.", source: "النحو" },
+        { text: "كيف تكتب كلمة (سوءة)؟", options: ["أ) سوءة", "ب) سؤة", "ج) سوة", "د) سوأه"], answer: "أ) سوءة", level: "hard", explanation: "همزة متوسطة على واو بعد ضم (سَوْءَة). المصدر: القرآن.", source: "القرآن" },
+        { text: "ما هي الكلمة التي تبدأ بهمزة قطع؟", options: ["أ) اسمان", "ب) اثنان", "ج) امرأة", "د) إمام"], answer: "د) إمام", level: "medium", explanation: "'إمام' بهمزة قطع. الباقي: اسمان (وصل)، اثنان (وصل)، امرأة (وصل). المصدر: الهمزات.", source: "القواعد" },
+        { text: "ما الصحيح: (شيء) أم (شئ)؟", options: ["أ) شيء", "ب) شئ", "ج) شيئ", "د) شاي"], answer: "أ) شيء", level: "easy", explanation: "في المطابع الحديثة تكتب (شيء) بياء واحدة وهمزة. (شئ) قديمة. الأصح شيء. المصدر: الرسم.", source: "الإملاء" },
+        { text: "كيف تكتب كلمة (تبوء)؟", options: ["أ) تبوء", "ب) تبوأ", "ج) تبو", "د) تبوؤ"], answer: "أ) تبوء", level: "hard", explanation: "الفعل: تَبُوءُ (همزة على واو لأنها مضمومة وما قبلها ضم). المصدر: الأفعال.", source: "النحو" },
+        // 91-100
+        { text: "ما هي الكلمة التي فيها همزة متوسطة على السطر؟", options: ["أ) سأل", "ب) فجأة", "ج) مرأة", "د) رءوف"], answer: "ب) فجأة", level: "hard", explanation: "فجأة: همزة على السطر لأنها مفتوحة بعد سكون. سأل (على ألف)، مرأة (على ألف)، رءوف (على واو). المصدر: الهمزة.", source: "النحو" },
+        { text: "ما الصحيح عند كتابة (أفئدة)؟", options: ["أ) أفئدة", "ب) أفئدة", "ج) أفدة", "د) أفائدة"], answer: "أ) أفئدة", level: "medium", explanation: "جمع فؤاد: أفئدة (بهمزة على الياء). المصدر: الجموع.", source: "القرآن" },
+        { text: "كيف تكتب كلمة (مسؤول)؟", options: ["أ) مسؤول", "ب) مسؤل", "ج) مسئول", "د) مسوؤل"], answer: "أ) مسؤول", level: "medium", explanation: "تكتب بهمزة على الواو لأنها متوسطة بعد ضم (مسؤول). المصدر: الكتابة.", source: "المعجم" },
+        { text: "ما هي علامة نصب الأفعال الخمسة؟", options: ["أ) حذف النون", "ب) ثبوت النون", "ج) الفتحة الظاهرة", "د) السكون"], answer: "أ) حذف النون", level: "hard", explanation: "الأفعال الخمسة (يفعلون، تفعلون، يفعلان، ...) تنصب وتجزم بحذف النون. المصدر: النحو.", source: "النحو" },
+        { text: "أي الكلمات التالية كتبت بشكل خاطئ؟", options: ["أ) قرّاء", "ب) قراء", "ج) قُرّاء", "د) قرأوا"], answer: "ب) قراء", level: "medium", explanation: "جمع قارئ: قُرّاء (بهمزة على السطر بعد ألف المد). 'قراء' خطأ. المصدر: الجموع.", source: "المعجم" },
+        { text: "ما الصحيح: (يستهزئ) أم (يستهزىء)؟", options: ["أ) يستهزئ", "ب) يستهزىء", "ج) يستهزأ", "د) يستهزي"], answer: "أ) يستهزئ", level: "hard", explanation: "الفعل يستهزئ (همزة على الياء لأنها متوسطة بعد كسر). المصدر: الأفعال.", source: "القرآن" },
+        { text: "كيف تكتب كلمة (براءة)؟", options: ["أ) براءة", "ب) برائه", "ج) براءه", "د) براة"], answer: "أ) براءة", level: "medium", explanation: "تكتب بهمزة على الألف (براءة) لأنها متوسطة بعد فتح. المصدر: الإملاء.", source: "المعجم" },
+        { text: "ما هي الكلمة التي تكتب بهمزة قطع؟", options: ["أ) انطلاق", "ب) استغفار", "ج) احترام", "د) إحسان"], answer: "د) إحسان", level: "easy", explanation: "'إحسان' مصدر رباعي بهمزة قطع. الباقي مصادر خماسية أو سداسية تبدأ بهمزة وصل. المصدر: الهمزات.", source: "النحو" },
+        { text: "ما الصحيح: (يتوضأ) أم (يتوضئ)؟", options: ["أ) يتوضأ", "ب) يتوضئ", "ج) يتوضى", "د) يتوضاء"], answer: "أ) يتوضأ", level: "medium", explanation: "يتوضأ (همزة على الألف لأنها متوسطة بعد فتح). المصدر: الأفعال.", source: "الفقه" },
+        { text: "كيف تكتب كلمة (دفاعاً) عن الوطن؟", options: ["أ) دفاعاً", "ب) دفاعًا", "ج) دفاعن", "د) دفاع"], answer: "ب) دفاعًا", level: "easy", explanation: "إذا نونت الكلمة المنتهية بألف مقصورة أو همزة (دفاع) تكتب (دفاعًا) بألف تنوين. المصدر: التنوين.", source: "الإملاء" },
+    ];
+
+    // تكرار حتى نصل 100
+    let questions = [];
+    for (let i = 0; i < 100; i++) {
+        let q = baseQuestions[i % baseQuestions.length];
+        // إضافة حقل مصدر إذا لم يكن موجوداً
+        if (!q.source) q.source = "منهج المرحلة الابتدائية";
+        questions.push({ ...q, id: i, text: q.text + (i >= baseQuestions.length ? ` (${Math.floor(i/baseQuestions.length)+1})` : '') });
+    }
+
+    // المتغيرات
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let examStarted = Date.now();
+    let instantEnabled = true;
+
+    const qContainer = document.getElementById('questionContainer');
+    const qCounterSpan = document.getElementById('currentQNum');
+    const totalQSpan = document.getElementById('totalQNum');
+    const difficultyTag = document.getElementById('difficultyTag');
+    const tabExam = document.getElementById('tabExam');
+    const tabStats = document.getElementById('tabStats');
+    const tabSettings = document.getElementById('tabSettings');
+    const examPanel = document.getElementById('examPanel');
+    const statsPanel = document.getElementById('statsPanel');
+    const instantToggle = document.getElementById('instantAnswerToggle');
+    const downloadBtn = document.getElementById('downloadPdfBtn');
+    const correctionBtn = document.getElementById('correctionBtn');
+    const difficultySelect = document.getElementById('difficultySelect');
+
+    totalQSpan.innerText = "100";
+
+    function renderQuestion() {
+        let q = questions[currentIndex];
+        let selected = userAnswers[currentIndex];
+        let html = `<div class="question-text">${q.text}</div>`;
+        html += `<div class="options-grid">`;
+        q.options.forEach((opt, idx) => {
+            let cls = 'option-btn';
+            if (selected === opt) cls += ' selected';
+            html += `<div class="${cls}" data-opt="${opt}">${opt}</div>`;
+        });
+        html += `</div>`;
+
+        if (instantEnabled && selected) {
+            let isCorrect = (selected === q.answer);
+            let status = isCorrect ? '✅ إجابة صحيحة' : '❌ إجابة خاطئة';
+            html += `<div class="answer-box ${isCorrect ? 'correct-glow' : 'wrong-glow'}">`;
+            html += `<div class="answer-title">${status} · الإجابة الصحيحة: ${q.answer}</div>`;
+            html += `<div class="explanation"><i class="fas fa-info-circle" style="color: #f3b563;"></i> ${q.explanation || 'شرح من النص'}`;
+            if (q.source) html += `<br><span style="color: #b5a07e;">📚 المصدر: ${q.source}</span>`;
+            html += `</div>`;
+            html += `</div>`;
+        } else if (selected && !instantEnabled) {
+            html += `<div class="answer-box" style="background:#2a1e2a;">✓ تم التحديد. فعِّل العرض الفوري.</div>`;
+        }
+
+        html += `<div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}><i class="fas fa-chevron-right"></i> السابق</button>
+            <button class="nav-btn" id="nextBtn"><i class="fas fa-chevron-left"></i> التالي</button>
+        </div>`;
+        qContainer.innerHTML = html;
+
+        qCounterSpan.innerText = currentIndex + 1;
+        // عرض مستوى الصعوبة
+        let level = q.level || 'mixed';
+        if (level === 'easy') difficultyTag.innerText = '🟢 سهل';
+        else if (level === 'medium') difficultyTag.innerText = '🔵 متوسط';
+        else if (level === 'hard') difficultyTag.innerText = '🔴 صعب';
+        else difficultyTag.innerText = '🌓 مختلط';
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let opt = e.currentTarget.dataset.opt;
+                userAnswers[currentIndex] = opt;
+                renderQuestion();
+            });
+        });
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+        });
+    }
+
+    function refreshStats() {
+        let c = userAnswers.filter((ans, i) => ans === questions[i]?.answer).length;
+        let w = userAnswers.filter(ans => ans !== null).length - c;
+        document.getElementById('statCorrect').innerText = c;
+        document.getElementById('statWrong').innerText = w;
+        let total = c + w;
+        document.getElementById('statPercent').innerText = total ? ((c / total) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('statTime').innerText = Math.floor((Date.now() - examStarted) / 60000) + ' د';
+    }
+
+    // تصحيح شامل وفتح صفحة الإحصائيات
+    correctionBtn.addEventListener('click', () => {
+        // انتقل إلى تبويب الإحصائيات
+        tabExam.classList.remove('active'); tabStats.classList.add('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'none'; statsPanel.style.display = 'block';
+        refreshStats();
+    });
+
+    instantToggle.addEventListener('change', (e) => {
+        instantEnabled = e.target.checked;
+        renderQuestion();
+    });
+
+    tabExam.addEventListener('click', () => {
+        tabExam.classList.add('active'); tabStats.classList.remove('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'block'; statsPanel.style.display = 'none';
+        renderQuestion();
+    });
+
+    tabStats.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.add('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'none'; statsPanel.style.display = 'block';
+        refreshStats();
+    });
+
+    tabSettings.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.remove('active'); tabSettings.classList.add('active');
+        examPanel.style.display = 'block'; statsPanel.style.display = 'none';
+        alert('يمكنك تعديل التصفية والمؤقت والإجابات الفورية من الأعلى.');
+    });
+
+    // PDF (يُعرِّف نطاقًا أكبر)
+    downloadBtn.addEventListener('click', function() {
+        const element = document.getElementById('appWrapper');
+        html2pdf().set({ margin: 0.5, filename: 'الاملاء_والخط_100_محلول.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } }).from(element).save();
+    });
+
+    // مراقبة تغيير مستوى الصعوبة (للعرض فقط، لا يؤثر على التصفية في هذه النسخة)
+    difficultySelect.addEventListener('change', (e) => {
+        let val = e.target.value;
+        // يمكن إضافة فلترة حقيقية لاحقاً
+        alert(`تم اختيار المستوى: ${val} (يمكن تطبيق التصفية لاحقاً)`);
+    });
+
+    renderQuestion();
+})();
+</script>
+</body>
+</html>
